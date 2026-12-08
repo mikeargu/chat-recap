@@ -34,7 +34,9 @@ test('group cards show the right people', () => {
   assert.deepEqual(byId('duo').layout, { type: 'title', title: ['Ana', 'y', 'Beto'] });
   assert.match(byId('duo').line, /21/);
   assert.deepEqual(byId('names').layout, { type: 'list', items: ['Los de siempre', 'Los de nunca'] });
-  assert.deepEqual(byId('awards').layout, { type: 'list', items: ['Ana: La jefa', 'Carito: La espía'] });
+  assert.deepEqual(byId('awards').layout, { type: 'awards', items: [
+    { name: 'Ana', title: 'La jefa' }, { name: 'Carito', title: 'La espía' },
+  ] });
   assert.equal(byId('door').layout.type, 'list');
   assert.match(JSON.stringify(byId('door').layout), /Dani salió/);
 });

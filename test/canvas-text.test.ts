@@ -1,23 +1,28 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { capLines, truncate, wrap } from '../src/web/canvas-text.js';
+import { buildDeck } from '../src/web/cards.js';
 import { drawCard, H } from '../src/web/draw.js';
-import { paintLayout } from '../src/web/layouts.js';
-import type { Card } from '../src/web/model.js';
+import { PAD, paintLayout, W } from '../src/web/layouts.js';
+import { NO_EDITS, type Card } from '../src/web/model.js';
 import { ES } from '../src/web/words.js';
+import { payload, recap } from './fixtures-web.js';
 
 /**
  * A stand-in for a canvas: every method does nothing, fillText is recorded, and a text is as
  * wide as its UTF-16 length times `perChar` times the font size in px (1 when no font is set).
  */
 function fakeCtx(perChar = 1) {
-  const drawn: { text: string; y: number }[] = [];
+  const drawn: { text: string; x: number; y: number; width: number }[] = [];
   const state: Record<string | symbol, unknown> = {};
   const size = (): number => Number(/(\d+)px/.exec(String(state.font ?? ''))?.[1] ?? 1);
+  const widthOf = (text: string): number => text.length * perChar * size();
   const ctx = new Proxy(state, {
     get(target, key) {
-      if (key === 'measureText') return (text: string) => ({ width: text.length * perChar * size() });
-      if (key === 'fillText') return (text: string, _x: number, y: number) => { drawn.push({ text, y }); };
+      if (key === 'measureText') return (text: string) => ({ width: widthOf(text) });
+      if (key === 'fillText') return (text: string, x: number, y: number) => {
+        drawn.push({ text, x, y, width: widthOf(text) });
+      };
       return key in target ? target[key] : () => {};
     },
     set(target, key, value) {
@@ -70,4 +75,29 @@ test('a quote that does not fit ends with "…"', () => {
   assert.equal(text.length, 6);
   assert.ok(text[5].text.endsWith('…'));
   assert.ok(text.every(d => !d.text.endsWith('”') || d === text[5]));
+});
+
+test('the awards card renders six complete names and titles inside the card', () => {
+  const title = 'Cronista de las mejores excursiones';
+  const awards = Array.from({ length: 6 }, (_, i) => ({
+    name: `Mariana de los Ríos y Villaseñor ${i + 1}`,
+    title: i === 5 ? 'W'.repeat(40) : `${title} ${i + 1}`,
+    why: '',
+  }));
+  const data = payload({ recap: recap({ isGroup: true }), ai: { ...payload().ai!, awards } });
+  const awardCard = buildDeck(data, NO_EDITS).find(c => c.id === 'awards')!;
+  const { ctx, drawn } = fakeCtx(0.6);
+  drawCard(ctx, awardCard, 0, 1, false, ES.chrome);
+  const text = drawn.slice(1, drawn.findIndex(d => d.text === awardCard.line));
+  const nameAt = awards.map(a => text.findIndex(d => d.text === a.name));
+
+  assert.ok(nameAt.every(i => i >= 0), 'each full name appears on its own line');
+  for (const [i, award] of awards.entries()) {
+    const lines = text.slice(nameAt[i] + 1, nameAt[i + 1] ?? text.length);
+    assert.equal(lines.map(d => d.text).join(' '), award.title);
+  }
+  assert.ok(nameAt[1] > nameAt[0] + 2, 'the long title wraps');
+  assert.ok(text.every(d => d.x + d.width <= W - PAD));
+  assert.ok(text.every((d, i) => i === 0 || d.y > text[i - 1].y));
+  assert.ok(text.at(-1)!.y + 30 < drawn.find(d => d.text === awardCard.line)!.y);
 });

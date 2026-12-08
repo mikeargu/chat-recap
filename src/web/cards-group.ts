@@ -2,7 +2,7 @@ import type { Group } from '../stats/group.js';
 import { clip, MAX_BARS, MAX_LABEL, MAX_LIST, renamed, who, worded } from './card-text.js';
 import type { Builder } from './cards.js';
 import { num } from './format.js';
-import { OWNER, type Names } from './model.js';
+import { nameOf, OWNER, type Names } from './model.js';
 
 export const loudest: Builder = ({ recap }, naming) => {
   if (!recap.group || recap.people.length === 0) return null;
@@ -62,6 +62,6 @@ export const names: Builder = ({ recap }) => {
 export const awards: Builder = ({ ai }, naming) => {
   const items = (ai?.awards ?? [])
     .slice(0, MAX_LIST)
-    .map(award => clip(`${who(naming, award.name)}: ${renamed(naming, award.title)}`, MAX_LABEL));
-  return items.length ? worded('awards', { type: 'list', items }) : null;
+    .map(award => ({ name: nameOf(naming, award.name), title: renamed(naming, award.title) }));
+  return items.length ? worded('awards', { type: 'awards', items }) : null;
 };

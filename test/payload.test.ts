@@ -57,13 +57,13 @@ test('a choice made by preparar, finalistas and aplicar is kept by the page', as
   assert.doesNotMatch(page, /1111|9999|1234|5678/);
   const byId = (id: string) => deck.find(c => c.id === id)!;
   assert.match(JSON.stringify(byId('door').layout), /Persona 2 salió/);
-  assert.deepEqual(byId('awards').layout, { type: 'list', items: ['Persona 1: El risueño'] });
+  assert.deepEqual(byId('awards').layout, { type: 'awards', items: [{ name: 'Persona 1', title: 'El risueño' }] });
   assert.deepEqual(byId('names').layout, { type: 'list', items: ['Primos [tachado]'] });
   assert.deepEqual(nicknameRows(data).map(r => r.label), ['Anabel', 'Persona 1', 'Beto', 'Persona 2']);
 
   const renamed = buildDeck(data, { nicknames: { [PHONE]: 'Primo' }, removed: [] });
   assert.equal(renamed.find(c => c.id === 'verdict')!.line, 'Primo manda.');
-  assert.deepEqual(renamed.find(c => c.id === 'awards')!.layout, { type: 'list', items: ['Primo: El risueño'] });
+  assert.deepEqual(renamed.find(c => c.id === 'awards')!.layout, { type: 'awards', items: [{ name: 'Primo', title: 'El risueño' }] });
 });
 
 test('the first message shown is the first one with an author and words', async () => {

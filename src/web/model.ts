@@ -12,6 +12,7 @@ export type Layout =
   | { type: 'grid'; items: [number | string, string][] }
   | { type: 'bars'; unit: string; items: [string, number][] }
   | { type: 'quotes'; quotes: { label: string; text: string }[] }
+  | { type: 'awards'; items: { name: string; title: string }[] }
   | { type: 'list'; items: string[] };
 
 export interface Card { id: string; kicker: string; line: string; isPrivate: boolean; layout: Layout }

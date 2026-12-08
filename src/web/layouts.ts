@@ -116,7 +116,28 @@ const list: Painter<'list'> = (ctx, layout, s, t) => layout.items.forEach((text,
   ctx.fillText(truncate(ctx, text, INNER - 50), PAD + 50, y);
 }));
 
+const awards: Painter<'awards'> = (ctx, layout, s, t) => layout.items.forEach(({ name, title }, i) => reveal(ctx, t, 0.1 + i * 0.11, () => {
+  const x = PAD + 50;
+  const width = W - PAD - x;
+  const y = 510 + i * 164;
+  const titleSize = 52;
+  const lineHeight = 54;
+  ctx.font = `700 ${titleSize}px ${BODY}`;
+  const [first, ...rest] = wrap(ctx, title, width);
+  const lines = rest.length ? [first, rest.join(' ')] : [first];
+
+  ctx.fillStyle = s.accent;
+  ctx.fillRect(PAD, y - 32, 18, 100 + (lines.length - 1) * lineHeight);
+  ctx.fillStyle = s.fg;
+  fit(ctx, name, BODY, 36, width, 600);
+  ctx.fillText(name, x, y);
+  lines.forEach((line, j) => {
+    fit(ctx, line, BODY, titleSize, width, 700);
+    ctx.fillText(line, x, y + 60 + j * lineHeight);
+  });
+}));
+
 export function paintLayout(ctx: CanvasRenderingContext2D, layout: Layout, style: Style, t: number): void {
-  const painters = { title, stat, grid, bars, quotes, list };
+  const painters = { title, stat, grid, bars, quotes, list, awards };
   (painters[layout.type] as unknown as Painter<Layout['type']>)(ctx, layout, style, t);
 }
