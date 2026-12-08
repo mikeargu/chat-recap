@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./salida/numeros.json)",
+      "Read(./salida/ia.json)",
+      "Read(./salida/ia/mensajes.json)"
+    ]
+  }
+}

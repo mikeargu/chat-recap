@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu recap 2026</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --stage:#1d0f24; --raised:#2a1438; --line:#4a2d55; --text:#fff3e4; --muted:#cbb4c4; --hot:#ffd66b; --warn:#ffae63;
+          --radius:999px; --ease:cubic-bezier(.16,1,.3,1); }
+  * { box-sizing:border-box; margin:0; }
+  body { background:radial-gradient(120% 60% at 50% 0%, #3a1a40 0%, var(--stage) 60%); color:var(--text);
+         font:15px/1.4 "Avenir Next",system-ui,sans-serif; min-height:100vh; }
+  main { display:flex; flex-direction:column; align-items:center; gap:12px; padding:16px 16px 40px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; }
+  button, input { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:var(--radius); padding:8px 16px; font:inherit; }
+  button { cursor:pointer; transition:transform .15s var(--ease), background-color .15s; }
+  button:hover { background:var(--raised); transform:translateY(-1px); }
+  button:active { transform:scale(.96); }
+  :focus-visible { outline:3px solid var(--hot); outline-offset:2px; }
+  .primary { background:var(--hot); border-color:var(--hot); color:#2a1438; font-weight:700; }
+  .primary:hover { background:#ffe29a; }
+  .quiet { border-color:transparent; color:var(--muted); text-decoration:underline; text-underline-offset:3px; }
+  button:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+  #note { max-width:min(100%,520px); background:var(--raised); border:1px solid var(--warn); color:var(--text);
+          border-radius:14px; padding:10px 14px; text-align:center; }
+  #progress { display:flex; gap:3px; width:min(100%,420px); }
+  #progress i { flex:1; height:4px; border-radius:2px; background:var(--line); }
+  #progress i.on { background:var(--hot); }
+  canvas { height:min(72vh,760px); max-width:100%; aspect-ratio:9/16; object-fit:contain; border-radius:18px; cursor:pointer;
+           box-shadow:0 24px 60px #0009, 0 0 0 1px #ffffff14; }
+  #status, .check { color:var(--muted); text-align:center; min-height:1.4em; }
+  details { width:min(100%,520px); }
+  summary { cursor:pointer; text-align:center; padding:8px; font-weight:600; }
+  .help { color:var(--muted); text-align:center; font-size:13px; }
+  #nicknames { display:grid; gap:8px; margin-top:8px; }
+  #nicknames label { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:center; }
+  #nicknames span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; color:var(--muted); }
+  #nicknames input { min-width:0; }
+  .check { font-weight:600; color:var(--text); margin-top:8px; }
+  @media (prefers-reduced-motion: reduce) { button { transition:none; } button:hover, button:active { transform:none; } }
+</style>
+</head>
+<body>
+<main>
+  <p id="note" role="status" hidden></p>
+  <div id="progress" aria-hidden="true"></div>
+  <canvas id="card" width="1080" height="1920" role="img" tabindex="0" aria-label="Cargando tus tarjetas"></canvas>
+  <div class="row">
+    <button type="button" id="back" data-text="back" disabled>← Atrás</button>
+    <button type="button" id="play" data-text="pause" disabled>Pausa</button>
+    <button type="button" id="next" data-text="next" disabled>Siguiente →</button>
+    <button type="button" id="download" class="primary" data-text="download" disabled>Descargar imagen</button>
+  </div>
+  <p id="status" aria-live="polite" data-text="loading">Cargando tus tarjetas…</p>
+  <div class="row">
+    <button type="button" id="remove" data-text="remove" disabled>Quitar esta tarjeta</button>
+    <button type="button" id="restore" class="quiet" data-text="restore" hidden>Restaurar tarjetas quitadas</button>
+  </div>
+  <details>
+    <summary data-text="nicknames">Apodos</summary>
+    <p class="help" data-text="nicknamesHelp">Cambia cómo sale cada nombre en las tarjetas.</p>
+    <div id="nicknames"></div>
+  </details>
+  <p class="check" data-text="check">Léelo antes de publicarlo y pregúntale a tu gente.</p>
+</main>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>
